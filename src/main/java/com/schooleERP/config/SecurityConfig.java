@@ -3,6 +3,7 @@ package com.schooleERP.config;
 import com.schooleERP.security.JwtAuthenticationFilter;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.http.HttpMethod;
 import org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.http.SessionCreationPolicy;
@@ -24,7 +25,6 @@ public class SecurityConfig {
 
     public SecurityConfig(
             JwtAuthenticationFilter jwtAuthenticationFilter) {
-
         this.jwtAuthenticationFilter = jwtAuthenticationFilter;
     }
 
@@ -39,20 +39,41 @@ public class SecurityConfig {
 
         http
                 .csrf(csrf -> csrf.disable())
-
                 .cors(cors -> {})
-
                 .sessionManagement(session ->
                         session.sessionCreationPolicy(
                                 SessionCreationPolicy.STATELESS
                         ))
 
+                .exceptionHandling(exception -> exception
+                        .authenticationEntryPoint((request, response, ex) ->
+                                response.sendError(401, "Authentication required"))
+                        .accessDeniedHandler((request, response, ex) ->
+                                response.sendError(403, "Access denied"))
+                )
+
                 .authorizeHttpRequests(auth -> auth
 
                         .requestMatchers(
-                                "/api/auth/login",
-                                "/api/users"
+                                HttpMethod.OPTIONS, "/**"
                         ).permitAll()
+
+                        .requestMatchers(
+                                HttpMethod.POST, "/api/auth/login"
+                        ).permitAll()
+
+                        .requestMatchers(
+                                HttpMethod.GET, "/api/users/me"
+                        ).authenticated()
+
+                        .requestMatchers(
+                                HttpMethod.PATCH,
+                                "/api/users/me/change-password"
+                        ).authenticated()
+
+                        .requestMatchers(
+                                "/api/users", "/api/users/**"
+                        ).hasRole("ADMIN")
 
                         .requestMatchers(
                                 "/api/test/admin"
@@ -60,18 +81,11 @@ public class SecurityConfig {
 
                         .requestMatchers(
                                 "/api/test/principal"
-                        ).hasAnyRole(
-                                "ADMIN",
-                                "PRINCIPAL"
-                        )
+                        ).hasAnyRole("ADMIN", "PRINCIPAL")
 
                         .requestMatchers(
                                 "/api/test/teacher"
-                        ).hasAnyRole(
-                                "ADMIN",
-                                "PRINCIPAL",
-                                "TEACHER"
-                        )
+                        ).hasAnyRole("ADMIN", "PRINCIPAL", "TEACHER")
 
                         .anyRequest().authenticated()
                 )
@@ -95,14 +109,8 @@ public class SecurityConfig {
         );
 
         configuration.setAllowedMethods(
-                List.of(
-                        "GET",
-                        "POST",
-                        "PUT",
-                        "DELETE",
-                        "PATCH",
-                        "OPTIONS"
-                )
+                List.of("GET", "POST", "PUT",
+                        "DELETE", "PATCH", "OPTIONS")
         );
 
         configuration.setAllowedHeaders(
@@ -114,12 +122,8 @@ public class SecurityConfig {
         UrlBasedCorsConfigurationSource source =
                 new UrlBasedCorsConfigurationSource();
 
-        source.registerCorsConfiguration(
-                "/**",
-                configuration
-        );
+        source.registerCorsConfiguration("/**", configuration);
 
         return source;
     }
 }
-
