@@ -1,9 +1,14 @@
+
 package com.schooleERP.controller;
 
 import com.schooleERP.dto.StudentRequest;
 import com.schooleERP.dto.StudentResponse;
+import com.schooleERP.dto.StudentStatusRequest;
+import com.schooleERP.enums.StudentStatus;
 import com.schooleERP.service.StudentService;
+
 import jakarta.validation.Valid;
+
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
@@ -21,9 +26,8 @@ public class StudentController {
         this.studentService = studentService;
     }
 
-    // =========================
-    // CREATE STUDENT
-    // =========================
+
+    // ================= CREATE STUDENT =================
 
     @PostMapping
     @PreAuthorize("hasAnyRole('ADMIN', 'PRINCIPAL')")
@@ -39,22 +43,30 @@ public class StudentController {
                 .body(response);
     }
 
-    // =========================
-    // GET ALL STUDENTS
-    // =========================
+
+    // ================= GET ALL STUDENTS =================
 
     @GetMapping
     @PreAuthorize("hasAnyRole('ADMIN', 'PRINCIPAL', 'TEACHER')")
-    public ResponseEntity<List<StudentResponse>> getAllStudents() {
+    public ResponseEntity<List<StudentResponse>> getAllStudents(
+            @RequestParam(name = "status", required = false)
+            StudentStatus status
+    ) {
+
+        if (status != null) {
+
+            return ResponseEntity.ok(
+                    studentService.getStudentsByStatus(status)
+            );
+        }
 
         return ResponseEntity.ok(
                 studentService.getAllStudents()
         );
     }
 
-    // =========================
-    // GET STUDENT BY ID
-    // =========================
+
+    // ================= GET STUDENT BY ID =================
 
     @GetMapping("/{id}")
     @PreAuthorize("hasAnyRole('ADMIN', 'PRINCIPAL', 'TEACHER')")
@@ -67,10 +79,8 @@ public class StudentController {
         );
     }
 
-    // =========================
-    // GET STUDENT BY
-    // ADMISSION NUMBER
-    // =========================
+
+    // ================= GET BY ADMISSION NUMBER =================
 
     @GetMapping("/admission/{admissionNumber}")
     @PreAuthorize("hasAnyRole('ADMIN', 'PRINCIPAL', 'TEACHER')")
@@ -85,16 +95,27 @@ public class StudentController {
         );
     }
 
-    // =========================
-    // GET STUDENTS BY
-    // CLASS SECTION
-    // =========================
+
+    // ================= GET BY CLASS SECTION =================
 
     @GetMapping("/class-section/{classSectionId}")
     @PreAuthorize("hasAnyRole('ADMIN', 'PRINCIPAL', 'TEACHER')")
     public ResponseEntity<List<StudentResponse>> getStudentsByClassSection(
-            @PathVariable Long classSectionId
+            @PathVariable Long classSectionId,
+
+            @RequestParam(name = "status", required = false)
+            StudentStatus status
     ) {
+
+        if (status != null) {
+
+            return ResponseEntity.ok(
+                    studentService.getStudentsByClassSectionAndStatus(
+                            classSectionId,
+                            status
+                    )
+            );
+        }
 
         return ResponseEntity.ok(
                 studentService.getStudentsByClassSection(
@@ -103,9 +124,8 @@ public class StudentController {
         );
     }
 
-    // =========================
-    // GET ACTIVE STUDENTS
-    // =========================
+
+    // ================= GET ACTIVE STUDENTS =================
 
     @GetMapping("/active")
     @PreAuthorize("hasAnyRole('ADMIN', 'PRINCIPAL', 'TEACHER')")
@@ -116,9 +136,8 @@ public class StudentController {
         );
     }
 
-    // =========================
-    // UPDATE STUDENT
-    // =========================
+
+    // ================= UPDATE STUDENT =================
 
     @PutMapping("/{id}")
     @PreAuthorize("hasAnyRole('ADMIN', 'PRINCIPAL')")
@@ -132,9 +151,71 @@ public class StudentController {
         );
     }
 
-    // =========================
-    // DELETE STUDENT
-    // =========================
+
+    // ================= UPDATE STUDENT STATUS =================
+
+    @PatchMapping("/{id}/status")
+    @PreAuthorize("hasAnyRole('ADMIN', 'PRINCIPAL')")
+    public ResponseEntity<StudentResponse> updateStudentStatus(
+            @PathVariable Long id,
+            @Valid @RequestBody StudentStatusRequest request
+    ) {
+
+        return ResponseEntity.ok(
+                studentService.updateStudentStatus(
+                        id,
+                        request
+                )
+        );
+    }
+
+
+    // ================= GET STUDENTS BY STATUS =================
+
+    @GetMapping("/status/{status}")
+    @PreAuthorize("hasAnyRole('ADMIN', 'PRINCIPAL', 'TEACHER')")
+    public ResponseEntity<List<StudentResponse>> getStudentsByStatus(
+            @PathVariable StudentStatus status
+    ) {
+
+        return ResponseEntity.ok(
+                studentService.getStudentsByStatus(status)
+        );
+    }
+
+
+    // ================= COUNT STUDENTS BY STATUS =================
+
+    @GetMapping("/count")
+    @PreAuthorize("hasAnyRole('ADMIN', 'PRINCIPAL', 'TEACHER')")
+    public ResponseEntity<Long> countStudentsByStatus(
+            @RequestParam(name = "status") StudentStatus status
+    ) {
+        return ResponseEntity.ok(
+                studentService.countStudentsByStatus(status)
+        );
+    }
+
+
+    // ================= COUNT BY CLASS AND STATUS =================
+
+    @GetMapping("/class-section/{classSectionId}/count")
+    @PreAuthorize("hasAnyRole('ADMIN', 'PRINCIPAL', 'TEACHER')")
+    public ResponseEntity<Long> countStudentsByClassSectionAndStatus(
+            @PathVariable Long classSectionId,
+            @RequestParam(name = "status") StudentStatus status
+    ) {
+
+        return ResponseEntity.ok(
+                studentService.countStudentsByClassSectionAndStatus(
+                        classSectionId,
+                        status
+                )
+        );
+    }
+
+
+    // ================= PREVENT PERMANENT DELETE =================
 
     @DeleteMapping("/{id}")
     @PreAuthorize("hasAnyRole('ADMIN', 'PRINCIPAL')")
@@ -142,6 +223,7 @@ public class StudentController {
             @PathVariable Long id
     ) {
 
+        // Service rejects permanent student deletion.
         studentService.deleteStudent(id);
 
         return ResponseEntity.noContent().build();
