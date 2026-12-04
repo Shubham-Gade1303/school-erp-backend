@@ -1,5 +1,6 @@
 package com.schooleERP.entity;
 
+import com.schooleERP.enums.StudentStatus;
 import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
@@ -22,8 +23,16 @@ public class Student {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    @Column(name = "admission_number", nullable = false, unique = true, length = 30)
+
+    @Column(
+            name = "admission_number",
+            nullable = false,
+            unique = true,
+            updatable = false,
+            length = 30
+    )
     private String admissionNumber;
+
 
     @Column(nullable = false, length = 100)
     private String firstName;
@@ -52,5 +61,9 @@ public class Student {
 
     @Column(nullable = false)
     private boolean active = true;
-}
+
+    @Enumerated(EnumType.STRING)
+    @Column(name = "status", nullable = false)
+    private StudentStatus status = StudentStatus.ACTIVE;
+    }
 

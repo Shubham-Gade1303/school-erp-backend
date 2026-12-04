@@ -1,3 +1,4 @@
+
 package com.schooleERP.dto;
 
 import jakarta.validation.constraints.NotBlank;
@@ -15,10 +16,6 @@ import java.time.LocalDate;
 @NoArgsConstructor
 @AllArgsConstructor
 public class StudentRequest {
-
-    @NotBlank(message = "Admission number is required")
-    @Size(max = 30, message = "Admission number must not exceed 30 characters")
-    private String admissionNumber;
 
     @NotBlank(message = "First name is required")
     @Size(max = 100, message = "First name must not exceed 100 characters")
@@ -44,6 +41,5 @@ public class StudentRequest {
     @NotNull(message = "Class section is required")
     private Long classSectionId;
 
-    private boolean active = true;
-}
 
+}

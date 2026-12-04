@@ -1,5 +1,6 @@
 package com.schooleERP.dto;
 
+import com.schooleERP.enums.StudentStatus;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
@@ -38,4 +39,6 @@ public class StudentResponse {
     private String academicYear;
 
     private boolean active;
+
+    private StudentStatus status;
 }
