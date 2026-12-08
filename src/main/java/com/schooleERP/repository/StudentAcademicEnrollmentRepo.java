@@ -1,17 +1,24 @@
 package com.schooleERP.repository;
 
 import com.schooleERP.entity.StudentAcademicEnrollment;
+import jakarta.persistence.LockModeType;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Lock;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
 import java.time.LocalDate;
 import java.util.List;
+import java.util.Optional;
 
 @Repository
 public interface StudentAcademicEnrollmentRepo
         extends JpaRepository<StudentAcademicEnrollment, Long> {
+
+    // A locking read also sees history committed after an enclosing MySQL transaction's snapshot.
+    @Lock(LockModeType.PESSIMISTIC_READ)
+    Optional<StudentAcademicEnrollment> findFirstByStudent_IdOrderByEnrollmentDateAscIdAsc(Long studentId);
 
     // All enrollment records for a student, newest first.
     List<StudentAcademicEnrollment>

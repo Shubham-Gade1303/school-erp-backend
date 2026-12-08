@@ -1,12 +1,17 @@
 package com.schooleERP.controller;
 
+import com.schooleERP.dto.StudentAcademicEnrollmentCreateRequest;
 import com.schooleERP.dto.StudentAcademicEnrollmentResponse;
 import com.schooleERP.service.StudentAcademicEnrollmentService;
 
+import jakarta.validation.Valid;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
@@ -22,6 +27,15 @@ public class StudentAcademicEnrollmentController {
             StudentAcademicEnrollmentService enrollmentService
     ) {
         this.enrollmentService = enrollmentService;
+    }
+
+    @PostMapping
+    @PreAuthorize("hasAnyRole('ADMIN', 'PRINCIPAL')")
+    public ResponseEntity<StudentAcademicEnrollmentResponse> createInitialEnrollment(
+            @Valid @RequestBody StudentAcademicEnrollmentCreateRequest request
+    ) {
+        return ResponseEntity.status(HttpStatus.CREATED)
+                .body(enrollmentService.createInitialEnrollment(request));
     }
 
     // Get one enrollment record using its enrollment ID.
