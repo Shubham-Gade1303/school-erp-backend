@@ -229,8 +229,7 @@ public class StudentAdmissionServiceImpl implements StudentAdmissionService {
         admission.setAdmissionStatus(request.getAdmissionStatus());
         admission.setRemarks(request.getRemarks());
 
-        StudentAdmission updatedAdmission =
-                studentAdmissionRepo.save(admission);
+        StudentAdmission updatedAdmission = studentAdmissionRepo.save(admission);
 
         return mapToResponse(updatedAdmission);
     }
