@@ -7,10 +7,10 @@ RUN mvn -B dependency:go-offline
 COPY src ./src
 RUN mvn -B clean package -DskipTests
 
-FROM eclipse-temurin:17-jre-jammy
+FROM eclipse-temurin:17-jre-alpine
 WORKDIR /app
 
-RUN addgroup --system spring && adduser --system --ingroup spring spring
+RUN addgroup -S spring && adduser -S -G spring spring
 COPY --from=build --chown=spring:spring /app/target/*.jar app.jar
 
 USER spring
